@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Добро пожаловать!{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>WordMaster</h1>
+</div>
+
+<div class="profile-form" style="text-align: center;">
+    <div style="font-size: 64px; margin-bottom: 20px; color: #a855f7;">
+        <i class="bi bi-journal-bookmark-fill"></i>
+    </div>
+    <h2 style="margin-bottom: 16px;">Изучай английский с карточками</h2>
+    <p style="color: #b0b0c0; margin-bottom: 32px;">
+        Эффективное запоминание слов с интервальными повторениями.<br>
+        Более 1000 слов и фраз для изучения.
+    </p>
+    
+    <div class="button-group">
+        <a href="/login/" class="btn" style="text-decoration: none;">Войти</a>
+        <a href="/signup/" class="btn btn-secondary" style="text-decoration: none;">Регистрация</a>
+    </div>
+</div>
+{% endblock %}

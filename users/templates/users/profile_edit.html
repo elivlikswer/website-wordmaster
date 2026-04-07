@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Мой профиль{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Мой профиль</h1>
+</div>
+
+<div class="profile-form">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="success-message">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="form-group">
+        <label><i class="bi bi-person"></i> Имя пользователя</label>
+        <div class="info-field">{{ user.username }}</div>
+    </div>
+
+    <div class="form-group">
+        <label><i class="bi bi-envelope"></i> Email</label>
+        <div class="info-field">{{ user.email }}</div>
+    </div>
+
+    <div class="form-group">
+        <label><i class="bi bi-bar-chart-steps"></i> Уровень языка</label>
+        <div class="info-field">
+            {% if profile.language_level == 'beginner' %}Начинающий
+            {% elif profile.language_level == 'intermediate' %}Средний
+            {% else %}Продвинутый{% endif %}
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label><i class="bi bi-star"></i> Интересы</label>
+        <div class="info-field">{{ profile.interests|default:"Не указаны" }}</div>
+    </div>
+
+    <div class="form-group">
+        <label><i class="bi bi-calendar"></i> Дата регистрации</label>
+        <div class="info-field">{{ joined_date|date:"d.m.Y" }}</div>
+    </div>
+
+    <div class="form-group">
+        <label><i class="bi bi-journal-bookmark-fill"></i> Статистика</label>
+        <div class="info-field">Всего карточек в приложении: {{ total_cards }}</div>
+    </div>
+
+    <a href="/profile/edit/" class="btn" style="text-align: center; text-decoration: none; display: block;">
+        <i class="bi bi-pencil-square"></i> Редактировать профиль
+    </a>
+    <a href="/logout/" class="btn btn-secondary" style="text-align: center; text-decoration: none; display: block; margin-top: 12px;">
+        <i class="bi bi-box-arrow-right"></i> Выйти
+    </a>
+</div>
+{% endblock %}

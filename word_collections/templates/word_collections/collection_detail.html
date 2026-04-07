@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ collection.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <a href="/collections/" style="color: #a855f7; text-decoration: none; display: inline-block; margin-bottom: 16px;">
+        <i class="bi bi-arrow-left"></i> Назад
+    </a>
+    <h1>{{ collection.name }}</h1>
+</div>
+
+<div id="card-container">
+
+</div>
+
+<div class="button-group" id="controls" style="display: none; margin-top: 20px;">
+    <button class="btn btn-secondary" id="show-translate">Показать перевод</button>
+    <button class="btn" id="know">Знаю</button>
+    <button class="btn btn-danger" id="dont-know">Не знаю</button>
+</div>
+
+<script>
+    // Передаём карточки из контекста Django в JavaScript
+    const cards = {{ cards_json|safe }};
+    let currentIndex = 0;
+    let showingTranslation = false;
+
+    // Функция для получения CSRF токена из куки
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // Отображение текущей карточки
+    function renderCard() {
+        if (currentIndex >= cards.length) {
+            document.getElementById('card-container').innerHTML = `
+                <div class="empty-state">
+                    <span>🎉</span>
+                    <p>Поздравляем! Вы прошли все карточки в этой коллекции.</p>
+                </div>
+            `;
+            document.getElementById('controls').style.display = 'none';
+            return;
+        }
+
+        const card = cards[currentIndex];
+        document.getElementById('card-container').innerHTML = `
+            <div class="word-card">
+                <div class="word">${escapeHtml(card.word)}</div>
+                <div class="translation hidden">${escapeHtml(card.translation)}</div>
+                ${card.context ? `<div class="context">${escapeHtml(card.context)}</div>` : ''}
+            </div>
+        `;
+        showingTranslation = false;
+        document.getElementById('controls').style.display = 'flex';
+    }
+
+    // Показать перевод
+    function showTranslation() {
+        if (showingTranslation) return;
+        const translationDiv = document.querySelector('.translation');
+        if (translationDiv) {
+            translationDiv.classList.remove('hidden');
+            showingTranslation = true;
+        }
+    }
+
+    // Переход к следующей карточке с сохранением прогресса
+    function nextCard(isKnown) {
+        const cardId = cards[currentIndex].id;
+        fetch('/word-cards/api/mark-word/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({
+                word_card_id: cardId,
+                is_known: isKnown
+            })
+        }).then(response => response.json())
+          .then(data => {
+              if (data.status === 'ok') {
+                  currentIndex++;
+                  renderCard();
+              } else {
+                  console.error('Ошибка:', data.message);
+              }
+          }).catch(error => console.error('Error:', error));
+    }
+
+    // Простая защита от XSS
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // Навешиваем обработчики после загрузки DOM
+    document.addEventListener('DOMContentLoaded', function() {
+        const showBtn = document.getElementById('show-translate');
+        const knowBtn = document.getElementById('know');
+        const dontKnowBtn = document.getElementById('dont-know');
+        
+        if (showBtn) showBtn.addEventListener('click', showTranslation);
+        if (knowBtn) knowBtn.addEventListener('click', () => nextCard(true));
+        if (dontKnowBtn) dontKnowBtn.addEventListener('click', () => nextCard(false));
+        
+        renderCard();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Коллекции{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Мои коллекции</h1>
+</div>
+
+<div class="collections-grid">
+    {% for collection in collections %}
+    <div class="collection-card" data-collection-id="{{ collection.id }}">
+        <h3>{{ collection.name }}</h3>
+        <p>{{ collection.description|default:"Без описания" }}</p>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+        <span>📭</span>
+        <p>Коллекций пока нет</p>
+        <small>Добавьте их через админ-панель</small>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Обработчик кликов по карточкам коллекций
+    document.querySelectorAll('.collection-card').forEach(card => {
+        card.addEventListener('click', () => {
+            const collectionId = card.dataset.collectionId;
+            window.location.href = `/collection/${collectionId}/`;
+        });
+    });
+</script>
+{% endblock %}

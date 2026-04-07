@@ -1,0 +1,40 @@
+# Виртуальное окружение
+venv/
+env/
+.venv/
+ENV/
+
+# База данных (SQLite)
+db.sqlite3
+*.sqlite3
+
+# Файлы с секретами
+.env
+.env.local
+.env.production
+
+# Файлы настроек с секретами (если создадите отдельный)
+config.py
+secrets.py
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Django
+*.log
+staticfiles/
+media/
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+
+*/migrations/
